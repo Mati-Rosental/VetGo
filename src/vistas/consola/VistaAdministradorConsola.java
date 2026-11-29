@@ -10,6 +10,7 @@ import vistas.interfaces.VistaAdministrador;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import servicio.ReporteFacturacion;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -254,6 +255,7 @@ public class VistaAdministradorConsola implements VistaAdministrador {
             System.out.println("2. Productos con stock bajo");
             System.out.println("3. Lotes próximos a vencer");
             System.out.println("4. Emitir recordatorios");
+            System.out.println("5. Facturación por período");
             System.out.println("0. Volver");
             opcion = Entrada.textoOpcional(scanner, "Opción: ");
 
@@ -284,6 +286,13 @@ public class VistaAdministradorConsola implements VistaAdministrador {
                                 LocalDate.now()),
                                 "Recordatorios emitidos correctamente.",
                                 "No se pudieron emitir los recordatorios.");
+                        break;
+
+                    case "5":
+                        mostrarReporteFacturacion(
+                                controlador.emitirReporteFacturacion(
+                                        leerFecha(scanner, "Desde (AAAA-MM-DD): "),
+                                        leerFecha(scanner, "Hasta (AAAA-MM-DD): ")));
                         break;
 
                     case "0":
@@ -438,6 +447,17 @@ public class VistaAdministradorConsola implements VistaAdministrador {
         for (Producto producto : productos) {
             System.out.println(producto.getDescripcion());
         }
+    }
+
+    private void mostrarReporteFacturacion(ReporteFacturacion reporte) {
+        System.out.println("\n--- Reporte de facturación ---");
+
+        if (reporte == null) {
+            System.out.println("No se pudo generar el reporte. Verifique las fechas ingresadas.");
+            return;
+        }
+
+        System.out.println(reporte.getDescripcion());
     }
 
     private void mostrarReporteLotes(List<Lote> lotes) {

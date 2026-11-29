@@ -19,6 +19,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import servicio.ReporteFacturacion;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -155,13 +156,15 @@ public class VistaAdministradorSwing implements VistaAdministrador {
                         "Turnos por veterinario",
                         "Productos con stock bajo",
                         "Lotes próximos a vencer",
-                        "Emitir recordatorios"
+                        "Emitir recordatorios",
+                        "Facturación por período"
                 },
                 new Runnable[]{
                         this::reporteTurnos,
                         this::reporteStock,
                         this::reporteVencimientos,
-                        this::emitirRecordatorios
+                        this::emitirRecordatorios,
+                        this::reporteFacturacion
                 }
         ));
 
@@ -690,6 +693,25 @@ public class VistaAdministradorSwing implements VistaAdministrador {
         }
 
         lista("Lotes próximos a vencer", s.toString());
+    }
+
+    private void reporteFacturacion() {
+        String[] fechas = pedir("Facturación por período",
+                "Desde (AAAA-MM-DD)",
+                "Hasta (AAAA-MM-DD)");
+
+        if (fechas == null) return;
+
+        ReporteFacturacion reporte = controlador.emitirReporteFacturacion(
+                LocalDate.parse(fechas[0]),
+                LocalDate.parse(fechas[1])
+        );
+
+        if (reporte == null) {
+            error("No se pudo generar el reporte. Verifique las fechas ingresadas.");
+        } else {
+            lista("Facturación por período", reporte.getDescripcion());
+        }
     }
 
     private void emitirRecordatorios() {

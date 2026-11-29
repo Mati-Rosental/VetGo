@@ -24,6 +24,7 @@ import modelo.personas.Veterinario;
 import persistencia.EstadoSistema;
 import persistencia.Repositorio;
 import servicio.GeneradorReportes;
+import servicio.ReporteFacturacion;
 import servicio.ServicioRecordatorios;
 
 public class ControladorAdministracion {
@@ -477,6 +478,15 @@ public class ControladorAdministracion {
         }
         // Delegar la generación del reporte a GeneradorReportes
         return generadorReportes.lotesProximosAVencer(fechaActual, diasAnticipacion);
+    }
+
+    public ReporteFacturacion emitirReporteFacturacion(LocalDate desde, LocalDate hasta) {
+        // Validar los parámetros
+        if (desde == null || hasta == null || hasta.isBefore(desde)) {
+            return null;
+        }
+        // Delegar la generación del reporte a GeneradorReportes
+        return generadorReportes.facturacionPorPeriodo(estado.getFacturas(), desde, hasta);
     }
 
     public boolean emitirRecordatorios(LocalDate fechaActual) {

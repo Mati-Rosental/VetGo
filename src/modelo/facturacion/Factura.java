@@ -92,4 +92,17 @@ public class Factura implements Serializable {
     public String getNumero() {
         return numero;
     }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+    // Es null en las facturas que no vienen de una consulta (cargo por cancelación tardía, seña)
+    public MedioPago getMedioPago() {
+        return medioPago;
+    }
+
+    public NotaCredito getNotaCredito() {
+        return notaCredito;
+    }
 }
