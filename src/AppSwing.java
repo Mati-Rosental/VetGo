@@ -32,6 +32,7 @@ import modelo.mascotas.Mascota;
 import persistencia.EstadoSistema;
 import persistencia.Repositorio;
 import persistencia.RepositorioArchivo;
+import servicio.ExportadorHistoriaClinica;
 import servicio.GeneradorReportes;
 import servicio.GestorUrgencias;
 import servicio.Notificador;
@@ -84,6 +85,7 @@ public class AppSwing {
         // Inicializar los servicios compartidos
         Notificador notificador = new NotificadorConsola();
         ServicioRecordatorios servicioRecordatorios = new ServicioRecordatorios(notificador);
+        ExportadorHistoriaClinica exportadorHistoriaClinica = new ExportadorHistoriaClinica();
 
         GeneradorReportes generadorReportes = new GeneradorReportes(
                 estado.getAgenda(),
@@ -116,7 +118,8 @@ public class AppSwing {
         ControladorAtencion controladorAtencion = new ControladorAtencion(
                 repositorio,
                 estado,
-                notificador
+                notificador,
+                exportadorHistoriaClinica
         );
 
         ControladorAdministracion controladorAdministracion = new ControladorAdministracion(

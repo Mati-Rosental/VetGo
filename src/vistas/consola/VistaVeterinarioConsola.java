@@ -26,6 +26,7 @@ public class VistaVeterinarioConsola implements VistaVeterinario {
             System.out.println("7. Confirmar consulta");
             System.out.println("8. Registrar nota rectificatoria");
             System.out.println("9. Consultar historia clínica");
+            System.out.println("10. Exportar historia clínica a un archivo");
             System.out.println("0. Volver");
 
             opcion = Entrada.textoOpcional(scanner, "Opción: ");
@@ -123,6 +124,18 @@ public class VistaVeterinarioConsola implements VistaVeterinario {
                             System.out.println("No se encontró la historia clínica.");
                         } else {
                             System.out.println(historia);
+                        }
+                        break;
+
+                    case "10":
+                        String ruta = controlador.exportarHistoriaClinica(
+                                leer(scanner, "Identificador de la mascota: "),
+                                Entrada.textoOpcional(scanner, "Archivo de destino (Enter para usar el nombre sugerido): "));
+
+                        if (ruta == null) {
+                            System.out.println("No se pudo exportar la historia clínica. Verifique el identificador y que la ruta sea válida.");
+                        } else {
+                            System.out.println("Historia clínica exportada en: " + ruta);
                         }
                         break;
 

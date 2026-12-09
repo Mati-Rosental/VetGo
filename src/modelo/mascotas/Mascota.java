@@ -61,6 +61,14 @@ public abstract class Mascota implements Serializable {
         return nombre;
     }
 
+    public String getRaza() {
+        return raza;
+    }
+
+    public Sexo getSexo() {
+        return sexo;
+    }
+
     public HistoriaClinica getHistoriaClinica() {
         return historiaClinica;
     }

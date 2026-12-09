@@ -84,8 +84,8 @@ public class VistaVeterinarioSwing implements VistaVeterinario {
                         this::registrarObservaciones, this::indicarTratamiento, this::aplicarVacuna,
                         this::confirmarConsulta}));
         pestanias.addTab("Historias clínicas", crearPanelAcciones(
-                new String[]{"Consultar historia clínica", "Registrar nota rectificatoria"},
-                new Runnable[]{this::consultarHistoria, this::registrarNota}));
+                new String[]{"Consultar historia clínica", "Registrar nota rectificatoria", "Exportar historia clínica"},
+                new Runnable[]{this::consultarHistoria, this::registrarNota, this::exportarHistoria}));
 
         contenido.add(pestanias, BorderLayout.CENTER);
         return contenido;
@@ -300,6 +300,38 @@ public class VistaVeterinarioSwing implements VistaVeterinario {
             mostrarError("No se encontró la historia clínica.");
         } else {
             mostrarLista("Historia clínica", historia.toString());
+        }
+    }
+
+    private void exportarHistoria() {
+        List<Mascota> mascotas = controlador.obtenerMascotas();
+
+        if (mascotas.isEmpty()) {
+            mostrarError("No hay mascotas registradas.");
+            return;
+        }
+
+        JComboBox<Opcion<Mascota>> mascota = combo(mascotas,
+                m -> m.getNombre() + " — " + m.getEspecie() + " — Dueño: " + m.getDuenio().getNombreCompleto());
+
+        if (!confirmar("Exportar historia clínica", formulario(
+                new JLabel("Mascota"), mascota))) return;
+
+        Mascota elegida = seleccion(mascota);
+
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Guardar historia clínica");
+        selector.setSelectedFile(new java.io.File(
+                controlador.sugerirNombreArchivo(elegida)));
+
+        if (selector.showSaveDialog(ventana) != JFileChooser.APPROVE_OPTION) return;
+
+        String ruta = controlador.exportarHistoriaClinica(elegida.getId(), selector.getSelectedFile().getPath());
+
+        if (ruta == null) {
+            mostrarError("No se pudo exportar la historia clínica. Verifique que la ubicación sea válida.");
+        } else {
+            mostrarExito("Historia clínica exportada en:\n" + ruta);
         }
     }
 

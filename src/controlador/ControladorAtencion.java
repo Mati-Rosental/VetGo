@@ -1,5 +1,6 @@
 package controlador;
 
+import java.io.IOException;
 import java.util.List;
 
 import modelo.agenda.Agenda;
@@ -16,6 +17,7 @@ import modelo.personas.Clinica;
 import modelo.personas.Veterinario;
 import persistencia.EstadoSistema;
 import persistencia.Repositorio;
+import servicio.ExportadorHistoriaClinica;
 import servicio.Notificador;
 
 public class ControladorAtencion {
@@ -28,8 +30,9 @@ public class ControladorAtencion {
     private Inventario inventario;
 
     private Notificador notificador;
+    private ExportadorHistoriaClinica exportador;
 
-    public ControladorAtencion(Repositorio estadoRepositorio, EstadoSistema estado, Notificador notificador) {
+    public ControladorAtencion(Repositorio estadoRepositorio, EstadoSistema estado, Notificador notificador, ExportadorHistoriaClinica exportador) {
         this.estadoRepositorio = estadoRepositorio;
         this.estado = estado;
 
@@ -38,6 +41,7 @@ public class ControladorAtencion {
         this.inventario = estado.getInventario();
 
         this.notificador = notificador;
+        this.exportador = exportador;
     }
 
     public boolean iniciarConsulta(String idTurno, String motivo) {
@@ -230,6 +234,28 @@ public class ControladorAtencion {
         return mascota.getHistoriaClinica();
     }
 
+    // Exporta la historia clínica a un archivo de texto. Con ruta vacía usa el nombre sugerido en el
+    // directorio actual. Devuelve la ruta del archivo generado, o null si no se pudo
+    public String exportarHistoriaClinica(String idMascota, String ruta) {
+        // Buscar la mascota
+        if (idMascota == null) {
+            return null;
+        }
+        Mascota mascota = clinica.buscarMascota(idMascota);
+        if (mascota == null) {
+            return null;
+        }
+        // Si no se ingresó ruta, usa la predeterminada, sino se limpia el input para ser utilizado
+        String destino = (ruta == null || ruta.isBlank())
+                ? exportador.nombreSugerido(mascota)
+                : ruta.trim();
+        // Delegar la escritura del archivo a ExportadorHistoriaClinica
+        try {
+            return exportador.exportar(mascota, destino);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
 
     // Devuelve los turnos que todavía pueden iniciar una consulta
     public List<Turno> obtenerTurnosProgramados() {
@@ -278,6 +304,13 @@ public class ControladorAtencion {
 
     public List<Veterinario> obtenerVeterinarios() {
         return new java.util.ArrayList<>(clinica.getVeterinarios());
+    }
+
+    public String sugerirNombreArchivo(Mascota mascota) {
+        if (mascota == null) {
+            return null;
+        }
+        return exportador.nombreSugerido(mascota);
     }
 
     // Auxiliares
